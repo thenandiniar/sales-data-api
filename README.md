@@ -2,18 +2,31 @@
 
 A Python and PostgreSQL backend for importing sales CSV files and serving revenue reports. Built with FastAPI, psycopg, and plain SQL.
 
-## Run locally
+## Open the project
 
-Requires Python 3.11+ and Docker with Compose, or a running PostgreSQL instance.
+- [Public sample dashboard](https://thenandiniar.github.io/sales-data-api/) displays a real API run on the bundled sample dataset.
+- The full app runs locally with PostgreSQL and supports CSV upload and report filters.
+
+## Run the full app
+
+With Docker Desktop or Docker Engine with Compose running:
+
+```sh
+docker compose up --build -d --wait
+```
+
+Open the [dashboard](http://127.0.0.1:8000/) and select **Try sample data**. The sample contains four accepted rows and one rejected row. The dashboard shows 267.50 in revenue across 7 units, split between November and December 2026. Select the sample again to check that the report totals remain the same. Use [Swagger UI](http://127.0.0.1:8000/docs) to call the same API directly.
+
+For development with Python 3.11+ on Windows, start just the database and run the API in a virtual environment:
 
 ```powershell
-docker compose up -d --wait
+docker compose up -d --wait db
 python -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements-dev.txt
 .venv/Scripts/python.exe -m uvicorn app.main:app --reload
 ```
 
-Open [Swagger UI](http://127.0.0.1:8000/docs) and upload [the sample CSV](examples/sales.csv) to `POST /imports`. The sample contains four valid rows and one rejected row. With a fresh database, November revenue is 61.00 and December revenue is 206.50. Override the local Compose connection with `DATABASE_URL` if you already run PostgreSQL.
+Set `DATABASE_URL` to use an existing PostgreSQL instance. Both Compose ports bind to loopback. The main application creates its tables on startup.
 
 ## API
 

@@ -7,12 +7,16 @@ from typing import Annotated
 
 import psycopg
 from fastapi import FastAPI, HTTPException, Query, UploadFile
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from psycopg.rows import dict_row
 
 from app.imports import parse_csv
 
 DEFAULT_DATABASE_URL = "postgresql://sales:sales@127.0.0.1:55432/sales"
 MAX_UPLOAD_BYTES = 1_000_000
+WEB_ROOT = Path(__file__).with_name("web")
+SAMPLE_CSV = Path(__file__).resolve().parents[1] / "examples" / "sales.csv"
 SCHEMA = Path(__file__).with_name("schema.sql").read_text(encoding="utf-8-sig")
 
 UPSERT = """
@@ -65,6 +69,22 @@ def create_app(database_url=None):
         yield
 
     app = FastAPI(title="Sales Data API", lifespan=lifespan)
+
+    app.mount("/dashboard", StaticFiles(directory=WEB_ROOT), name="dashboard")
+
+    @app.get("/", include_in_schema=False)
+    def dashboard():
+        return FileResponse(WEB_ROOT / "index.html")
+
+    @app.get("/samples/sales.csv", include_in_schema=False)
+    def sample_csv():
+        return FileResponse(SAMPLE_CSV, media_type="text/csv", filename="sales.csv")
+
+    @app.get("/health")
+    def health():
+        with connect() as conn:
+            conn.execute("SELECT 1")
+        return {"status": "ok"}
 
     @app.post("/imports", status_code=201)
     def import_sales(file: UploadFile):

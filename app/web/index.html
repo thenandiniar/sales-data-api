@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-mode="live">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101923">
+  <title>Sales Data API | Reporting Dashboard</title>
+  <link rel="stylesheet" href="./dashboard/styles.css">
+  <script type="module" src="./dashboard/dashboard.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="wrap header-row">
+      <a class="brand" href="./">Sales Data<span>API</span></a>
+      <nav aria-label="Project links">
+        <a id="api-link" href="/docs">API docs</a>
+        <a href="https://github.com/thenandiniar/sales-data-api">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <h1>Sales reporting</h1>
+      <p id="intro">Import sales records and track monthly revenue and top products.</p>
+    </div>
+    <div class="workspace">
+      <section class="card" aria-labelledby="import-title">
+        <h2 id="import-title">Import sales</h2>
+        <form id="upload-form">
+          <label for="csv">Sales CSV</label>
+          <input id="csv" name="file" type="file" accept=".csv,text/csv" required>
+          <p class="hint">UTF-8 CSV, up to 1 MB. <a id="sample-download" href="/samples/sales.csv" download>Download sample</a></p>
+          <div class="actions">
+            <button type="submit">Import CSV</button>
+            <button class="secondary" id="use-sample" type="button">Try sample data</button>
+          </div>
+        </form>
+        <p id="import-status" class="status" role="status"></p>
+        <details id="rejections" hidden>
+          <summary>Rejected rows</summary>
+          <ul id="error-list"></ul>
+        </details>
+      </section>
+      <section class="card" aria-labelledby="report-title">
+        <h2 id="report-title">Reporting period</h2>
+        <form id="report-form">
+          <div class="date-fields">
+            <label for="start">Start date<input id="start" name="start" type="date" value="2026-11-01" required></label>
+            <label for="end">End date<input id="end" name="end" type="date" value="2026-12-31" required></label>
+          </div>
+          <button type="submit">Apply dates</button>
+        </form>
+        <p id="report-status" class="status" role="status"></p>
+      </section>
+    </div>
+    <div class="metrics" aria-label="Summary">
+      <div class="card metric"><span>Total revenue</span><strong id="total-revenue">—</strong></div>
+      <div class="card metric"><span>Units sold</span><strong id="total-units">—</strong></div>
+      <div class="card metric"><span>Reporting months</span><strong id="total-months">—</strong></div>
+    </div>
+    <div class="results">
+      <section class="card" aria-labelledby="monthly-title">
+        <h2 id="monthly-title">Monthly revenue</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Month</th><th scope="col">Revenue</th><th scope="col">Units</th></tr></thead>
+            <tbody id="monthly-body"><tr><td colspan="3">Loading reports…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="products-title">
+        <h2 id="products-title">Top products by category</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Category</th><th scope="col">Product</th><th scope="col">Revenue</th><th scope="col">Rank</th></tr></thead>
+            <tbody id="products-body"><tr><td colspan="4">Loading reports…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

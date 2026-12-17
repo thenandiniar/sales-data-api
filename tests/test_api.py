@@ -60,3 +60,15 @@ def test_bad_requests(client):
     assert upload(client, b"x" * 1_000_001).status_code == 413
     assert client.get("/imports/999").status_code == 404
     assert client.get("/reports/monthly-revenue?start=2026-12-31&end=2026-01-01").status_code == 422
+
+
+def test_dashboard_and_sample_share_the_live_api(client):
+    assert client.get("/health").json() == {"status": "ok"}
+    dashboard = client.get("/")
+    assert dashboard.status_code == 200
+    assert 'data-mode="live"' in dashboard.text
+    assert client.get("/dashboard/dashboard.js").status_code == 200
+    sample = client.get("/samples/sales.csv")
+    assert sample.status_code == 200
+    assert sample.content == SAMPLE
+    assert upload(client, sample.content).json()["accepted"] == 4
